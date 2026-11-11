@@ -1,0 +1,7 @@
+{
+  "service": "llm-serve",
+  "model": {"name": "meta-llama/Llama-3.1-8B-Instruct", "revision": "0e9e39f249a16976918f6564b8830bc894c89659", "license": "llama3.1"},
+  "image": {"ref": "registry.example.com/llm/serve@sha256:0000000000000000000000000000000000000000000000000000000000000000"},
+  "sbom": "sbom.cdx.json",
+  "scan": {"critical": 0, "high": 2}
+}

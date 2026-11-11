@@ -1,0 +1,2 @@
+{"p95_latency_ms": 1150, "error_rate": 0.002, "eval_score": 0.86, "cost_per_1k_tokens_usd": 0.0041,
+ "tenants": [{"tenant_id": "acme-audit"}]}

@@ -1,0 +1,27 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        python: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install -e '.[dev]'
+      - run: python -m pytest -q
+      - name: Documented quick start still works
+        run: |
+          ai-release-gate check --manifest examples/manifest.json --baseline examples/baseline.json --canary examples/canary_good.json
+          set +e
+          ai-release-gate check --manifest examples/manifest.json --baseline examples/baseline.json --canary examples/canary_regressed.json > /dev/null
+          test $? -eq 2

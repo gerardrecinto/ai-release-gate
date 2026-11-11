@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ai-release-gate</title>
+<meta name="description" content="Promote, hold or roll back an AI workload release from latency, error, cost and eval signals.">
+<style>
+:root{--bg:#fff;--fg:#111827;--mut:#4b5563;--card:#f3f4f6;--line:#d1d5db;--link:#1d4ed8}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f172a;--fg:#e5e7eb;--mut:#9ca3af;--card:#1e293b;--line:#334155;--link:#93c5fd}}
+:root[data-theme="dark"]{--bg:#0f172a;--fg:#e5e7eb;--mut:#9ca3af;--card:#1e293b;--line:#334155;--link:#93c5fd}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:46rem;margin:0 auto;padding:2rem 16px 4rem}
+h1{margin:.2rem 0}h2{margin-top:2rem}a{color:var(--link)}p.sub{color:var(--mut);margin-top:0}
+pre{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;overflow-x:auto;font-size:13px;line-height:1.45}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:1rem 0 .5rem}
+button{font:inherit;padding:.4rem .8rem;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:6px;cursor:pointer}
+button[aria-pressed="true"]{border-color:var(--link);color:var(--link)}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+</style></head><body><main>
+<h1>ai-release-gate</h1>
+<p class="sub">Promote, hold or roll back a model-serving release from the numbers, and say why.</p>
+<p>It reads a release manifest and two measurements, the current version and the canary. It checks model and image integrity, p95 latency, error rate, eval score, cost per 1k tokens and tenant identity stamping, then exits 0, 3 or 2. Source and install steps: <a href="https://github.com/gerardrecinto/ai-release-gate#readme">GitHub README</a>.</p>
+<h2>Three real runs</h2>
+<p>These are the outputs of the three example canaries in the repo, copied from a real run.</p>
+<div class="tabs" role="group" aria-label="Example canary">
+<button data-k="good" aria-pressed="true">Clean canary</button>
+<button data-k="costly" aria-pressed="false">Costly canary</button>
+<button data-k="regressed" aria-pressed="false">Regressed canary</button></div>
+<pre id="out" aria-live="polite"></pre>
+<p id="exit" class="sub"></p>
+<h2>Checks</h2>
+<table><thead><tr><th>Check</th><th>If it fails</th></tr></thead><tbody>
+<tr><td>Model revision is a 40-character commit</td><td>roll back</td></tr>
+<tr><td>Image pinned by digest</td><td>roll back</td></tr>
+<tr><td>No critical CVEs, scan present</td><td>roll back</td></tr>
+<tr><td>Model license on the allow list</td><td>roll back</td></tr>
+<tr><td>p95 latency, error rate, eval score</td><td>roll back</td></tr>
+<tr><td>SBOM present</td><td>hold</td></tr>
+<tr><td>Cost per 1k tokens</td><td>hold</td></tr>
+<tr><td>Every tenant row has a tenant_id</td><td>hold</td></tr></tbody></table>
+<h2>Limits</h2>
+<p>It does not run the canary or call Kubernetes, and it trusts the scan summary and SBOM path it is given. The default limits are starting points. <a href="https://github.com/gerardrecinto/ai-release-gate#what-it-does-not-do">Full list</a>.</p>
+</main>
+<script>
+const OUT={"good": "ok    model revision pinned: revision='0e9e39f249a16976918f6564b8830bc894c89659'
+ok    image pinned by digest: image='registry.example.com/llm/serve@sha256:0000000000000000000000000000000000000000000000000000000000000000'
+ok    SBOM attached: present
+ok    no critical CVEs: critical=0 high=2
+ok    model license allowed: license='llama3.1'
+ok    p95 latency: 820ms -> 840ms (+2.4%, limit +10.0%)
+ok    error rate: 0.0030 (limit 0.01)
+ok    eval score: 0.91 -> 0.91 (drop 0.000, limit 0.02)
+ok    cost per 1k tokens: $0.004 -> $0.0041 (+2.5%, limit +15.0%)
+ok    every tenant row is identity-stamped: 0 of 2 rows have no tenant_id
+
+decision: promote", "costly": "ok    model revision pinned: revision='0e9e39f249a16976918f6564b8830bc894c89659'
+ok    image pinned by digest: image='registry.example.com/llm/serve@sha256:0000000000000000000000000000000000000000000000000000000000000000'
+ok    SBOM attached: present
+ok    no critical CVEs: critical=0 high=2
+ok    model license allowed: license='llama3.1'
+ok    p95 latency: 820ms -> 830ms (+1.2%, limit +10.0%)
+ok    error rate: 0.0020 (limit 0.01)
+ok    eval score: 0.91 -> 0.91 (drop 0.000, limit 0.02)
+WARN  cost per 1k tokens: $0.004 -> $0.0052 (+30.0%, limit +15.0%)
+WARN  every tenant row is identity-stamped: 1 of 2 rows have no tenant_id
+
+decision: hold", "regressed": "ok    model revision pinned: revision='0e9e39f249a16976918f6564b8830bc894c89659'
+ok    image pinned by digest: image='registry.example.com/llm/serve@sha256:0000000000000000000000000000000000000000000000000000000000000000'
+ok    SBOM attached: present
+ok    no critical CVEs: critical=0 high=2
+ok    model license allowed: license='llama3.1'
+FAIL  p95 latency: 820ms -> 1150ms (+40.2%, limit +10.0%)
+ok    error rate: 0.0020 (limit 0.01)
+FAIL  eval score: 0.91 -> 0.86 (drop 0.050, limit 0.02)
+ok    cost per 1k tokens: $0.004 -> $0.0041 (+2.5%, limit +15.0%)
+ok    every tenant row is identity-stamped: 0 of 1 rows have no tenant_id
+
+decision: rollback"};
+const CODE={good:"exit 0, promote",costly:"exit 3, hold",regressed:"exit 2, roll back"};
+const pre=document.getElementById("out"),ex=document.getElementById("exit");
+function show(k){pre.textContent=OUT[k];ex.textContent=CODE[k];document.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===k));}
+document.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>show(b.dataset.k)));show("good");
+</script></body></html>

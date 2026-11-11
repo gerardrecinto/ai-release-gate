@@ -1,0 +1,2 @@
+{"p95_latency_ms": 840, "error_rate": 0.003, "eval_score": 0.91, "cost_per_1k_tokens_usd": 0.0041,
+ "tenants": [{"tenant_id": "acme-audit"}, {"tenant_id": "beta-tax"}]}
