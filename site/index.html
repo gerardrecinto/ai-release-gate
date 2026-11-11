@@ -40,40 +40,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px
 <p>It does not run the canary or call Kubernetes, and it trusts the scan summary and SBOM path it is given. The default limits are starting points. <a href="https://github.com/gerardrecinto/ai-release-gate#what-it-does-not-do">Full list</a>.</p>
 </main>
 <script>
-const OUT={"good": "ok    model revision pinned: revision='0e9e39f249a16976918f6564b8830bc894c89659'
-ok    image pinned by digest: image='registry.example.com/llm/serve@sha256:0000000000000000000000000000000000000000000000000000000000000000'
-ok    SBOM attached: present
-ok    no critical CVEs: critical=0 high=2
-ok    model license allowed: license='llama3.1'
-ok    p95 latency: 820ms -> 840ms (+2.4%, limit +10.0%)
-ok    error rate: 0.0030 (limit 0.01)
-ok    eval score: 0.91 -> 0.91 (drop 0.000, limit 0.02)
-ok    cost per 1k tokens: $0.004 -> $0.0041 (+2.5%, limit +15.0%)
-ok    every tenant row is identity-stamped: 0 of 2 rows have no tenant_id
-
-decision: promote", "costly": "ok    model revision pinned: revision='0e9e39f249a16976918f6564b8830bc894c89659'
-ok    image pinned by digest: image='registry.example.com/llm/serve@sha256:0000000000000000000000000000000000000000000000000000000000000000'
-ok    SBOM attached: present
-ok    no critical CVEs: critical=0 high=2
-ok    model license allowed: license='llama3.1'
-ok    p95 latency: 820ms -> 830ms (+1.2%, limit +10.0%)
-ok    error rate: 0.0020 (limit 0.01)
-ok    eval score: 0.91 -> 0.91 (drop 0.000, limit 0.02)
-WARN  cost per 1k tokens: $0.004 -> $0.0052 (+30.0%, limit +15.0%)
-WARN  every tenant row is identity-stamped: 1 of 2 rows have no tenant_id
-
-decision: hold", "regressed": "ok    model revision pinned: revision='0e9e39f249a16976918f6564b8830bc894c89659'
-ok    image pinned by digest: image='registry.example.com/llm/serve@sha256:0000000000000000000000000000000000000000000000000000000000000000'
-ok    SBOM attached: present
-ok    no critical CVEs: critical=0 high=2
-ok    model license allowed: license='llama3.1'
-FAIL  p95 latency: 820ms -> 1150ms (+40.2%, limit +10.0%)
-ok    error rate: 0.0020 (limit 0.01)
-FAIL  eval score: 0.91 -> 0.86 (drop 0.050, limit 0.02)
-ok    cost per 1k tokens: $0.004 -> $0.0041 (+2.5%, limit +15.0%)
-ok    every tenant row is identity-stamped: 0 of 1 rows have no tenant_id
-
-decision: rollback"};
+const OUT={"good": "ok    model revision pinned: revision='0e9e39f249a16976918f6564b8830bc894c89659'\nok    image pinned by digest: image='registry.example.com/llm/serve@sha256:0000000000000000000000000000000000000000000000000000000000000000'\nok    SBOM attached: present\nok    no critical CVEs: critical=0 high=2\nok    model license allowed: license='llama3.1'\nok    p95 latency: 820ms -> 840ms (+2.4%, limit +10.0%)\nok    error rate: 0.0030 (limit 0.01)\nok    eval score: 0.91 -> 0.91 (drop 0.000, limit 0.02)\nok    cost per 1k tokens: $0.004 -> $0.0041 (+2.5%, limit +15.0%)\nok    every tenant row is identity-stamped: 0 of 2 rows have no tenant_id\n\ndecision: promote", "costly": "ok    model revision pinned: revision='0e9e39f249a16976918f6564b8830bc894c89659'\nok    image pinned by digest: image='registry.example.com/llm/serve@sha256:0000000000000000000000000000000000000000000000000000000000000000'\nok    SBOM attached: present\nok    no critical CVEs: critical=0 high=2\nok    model license allowed: license='llama3.1'\nok    p95 latency: 820ms -> 830ms (+1.2%, limit +10.0%)\nok    error rate: 0.0020 (limit 0.01)\nok    eval score: 0.91 -> 0.91 (drop 0.000, limit 0.02)\nWARN  cost per 1k tokens: $0.004 -> $0.0052 (+30.0%, limit +15.0%)\nWARN  every tenant row is identity-stamped: 1 of 2 rows have no tenant_id\n\ndecision: hold", "regressed": "ok    model revision pinned: revision='0e9e39f249a16976918f6564b8830bc894c89659'\nok    image pinned by digest: image='registry.example.com/llm/serve@sha256:0000000000000000000000000000000000000000000000000000000000000000'\nok    SBOM attached: present\nok    no critical CVEs: critical=0 high=2\nok    model license allowed: license='llama3.1'\nFAIL  p95 latency: 820ms -> 1150ms (+40.2%, limit +10.0%)\nok    error rate: 0.0020 (limit 0.01)\nFAIL  eval score: 0.91 -> 0.86 (drop 0.050, limit 0.02)\nok    cost per 1k tokens: $0.004 -> $0.0041 (+2.5%, limit +15.0%)\nok    every tenant row is identity-stamped: 0 of 1 rows have no tenant_id\n\ndecision: rollback"};
 const CODE={good:"exit 0, promote",costly:"exit 3, hold",regressed:"exit 2, roll back"};
 const pre=document.getElementById("out"),ex=document.getElementById("exit");
 function show(k){pre.textContent=OUT[k];ex.textContent=CODE[k];document.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===k));}
