@@ -57,7 +57,6 @@ Override the limits with `--limits limits.json`, for example `{"p95_latency_regr
 - It does not produce the numbers. Export p95 latency, error rate, eval score and cost per 1k tokens from your own Prometheus, evaluation run and cost tool (OpenCost, Kubecost).
 - It does not scan images or verify an SBOM. It reads the scan summary and the SBOM path that Trivy and Syft already produced, so a manifest can claim a clean scan that never ran.
 - The default limits are starting points, not tuned values. Set them from your own baseline noise.
-- No real deployment or customer data is behind the examples.
 
 ## Development
 
