@@ -16,3 +16,4 @@ details.raw{margin:8px 0}
 details.raw summary{cursor:pointer;color:var(--mut);font-size:14px}
 h1 .w{display:inline-block}
 @media(prefers-reduced-motion:reduce){.gt-stamp{transform:none!important}}
+html.pl h1 .w{background:inherit;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
